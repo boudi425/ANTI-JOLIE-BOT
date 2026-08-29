@@ -1,0 +1,25 @@
+{
+  "name": "anti-jolie-bot",
+  "version": "1.0.0",
+  "description": "ANTI JOLIE BOT  is a dedicated moderation bot designed to keep Jolie under control. Its main purpose is simple: Jolie is NOT allowed to mention anyone.  If Jolie attempts to mention a member, role, @everyone, or @here, the bot will instantly detect the violation, delete the message, and send a warning before disappearing shortly after.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boudi425/ANTI-JOLIE-BOT.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/boudi425/ANTI-JOLIE-BOT/issues"
+  },
+  "homepage": "https://github.com/boudi425/ANTI-JOLIE-BOT#readme",
+  "dependencies": {
+    "discord.js": "^14.27.0",
+    "dotenv": "^17.4.2"
+  }
+}
