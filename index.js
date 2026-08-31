@@ -3,7 +3,8 @@ const spamTracker = new Map();
 
 const MAX_MESSAGES = 5;
 const TIME_WINDOW = 5000; // 5 seconds
-const TIMEOUT_DURATION = 30 * 1000; // 10 seconds
+const TIMEOUT_DURATION = 30 * 1000; // 30 seconds
+const TIMEOUT_DURATION_WAGURI = 60 * 1000; // 60 seconds
 const {
   Client,
   GatewayIntentBits,
@@ -19,11 +20,12 @@ const client = new Client({
         GatewayIntentBits.MessageContent
     ]
 });
-
+const badWords = ["واغوري", "واجوري", "waguri"];
 client.once("ready", () => {
     console.log(`Logged in as ${client.user.tag}`);
 });
 let JOLIE_MENTION_COUNTER = 0;
+let WAGURI_MENTION_COUNTER = 0;
 client.on("messageCreate", async (message) => {
     // Ignore bots
     if (message.author.bot) return;
@@ -58,10 +60,37 @@ client.on("messageCreate", async (message) => {
             console.error("Failed to delete message or timeout user:", error);
         }
     }
-
+    if (message.author.id == process.env.TARGET_USER_ID2 || message.author.id == process.env.TARGET_USER_ID) {
+        const contact = message.content.toLowerCase().trim();
+        for (const word of badWords) {
+            if (contact.includes(word)) {
+                const normalizedWord = word.toLowerCase().replace(/[^a-z0-9]/g, "");
+                try {
+                    if (WAGURI_MENTION_COUNTER >= 3) {
+                        if (message.member) {
+                            await message.member.timeout(TIMEOUT_DURATION_WAGURI, "Exceeded Peak mention limit");
+                            WAGURI_MENTION_COUNTER = 0; // Reset the counter after deleting the message
+                        }
+                    }
+                    await message.delete();
+                    const warning = await message.channel.send(
+                        `${message.author}, your message contains Waguri(Too Peak for you to handle) content.`
+                    );
+                    WAGURI_MENTION_COUNTER++;
+                    setTimeout(() => {
+                        warning.delete().catch(() => {});
+                    }, 2000);
+                } catch (error) {
+                    console.error("Failed to delete message:", error);
+                }
+            }
+        break;
+    }
+    }
     // Only target the specific person
     if (message.author.id !== process.env.TARGET_USER_ID) return;
     // Check if the message mentions a user or role
+    
     if (message.mentions.users.size > 0 || message.mentions.roles.size > 0) {
         try {
             if (JOLIE_MENTION_COUNTER >= 3) {
@@ -104,7 +133,22 @@ const compliments = [
   "You’re way more awesome than you probably realize.",
   "Talking to you is always a good time.",
   "You have such a warm and positive energy.",
-  "Honestly, Lily, you’re just an amazing friend to have. 🫶"
+  "Honestly, Lily, you’re just an amazing friend to have. 🫶",
+  "Lily is genuinely one of the sweetest people ever.",
+  "Lily’s presence alone makes everything better.",
+  "Lily has such a beautiful and comforting personality.",
+  "Lily is effortlessly adorable.",
+  "Lily is honestly impossible not to appreciate.",
+  "Lily has the kindest heart.",
+  "Lily somehow makes every conversation more enjoyable.",
+  "Lily is an absolute ray of sunshine.",
+  "Lily deserves all the love and appreciation in the world.",
+  "Lily’s energy is unmatched.",
+  "Lily is seriously such a wonderful person.",
+  "Lily has a way of making people feel special.",
+  "Lily is beautiful inside and out.",
+  "Lily is simply amazing, no explanation needed.",
+  "Lily is the type of person you’re genuinely lucky to know."
 ];
 
 const command = new SlashCommandBuilder()
