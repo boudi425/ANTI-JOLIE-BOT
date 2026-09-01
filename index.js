@@ -21,11 +21,13 @@ const client = new Client({
     ]
 });
 const badWords = ["واغوري", "واجوري", "waguri"];
+const blockedEmojis = ["🤢", "🤮"];
 client.once("ready", () => {
     console.log(`Logged in as ${client.user.tag}`);
 });
 let JOLIE_MENTION_COUNTER = 0;
 let WAGURI_MENTION_COUNTER = 0;
+let EMOJI_COUNTER = 0;
 client.on("messageCreate", async (message) => {
     // Ignore bots
     if (message.author.bot) return;
@@ -62,6 +64,21 @@ client.on("messageCreate", async (message) => {
     }
     if (message.author.id == process.env.TARGET_USER_ID2 || message.author.id == process.env.TARGET_USER_ID) {
         const contact = message.content.toLowerCase().trim();
+        if (blockedEmojis.some(emoji => contact.includes(emoji))) {
+            if (EMOJI_COUNTER >= 3) {
+                await message.delete();
+                await message.channel.send(
+                    `${message.author}, you are not allowed to use blocked emojis.`
+                );
+                await message.member.timeout(TIMEOUT_DURATION, "Used blocked emojis");
+                EMOJI_COUNTER = 0; // Reset the counter after deleting the message
+                
+            } else {
+                await message.delete();
+                EMOJI_COUNTER++;
+                return;
+            }
+        }
         for (const word of badWords) {
             if (contact.includes(word)) {
                 const normalizedWord = word.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -92,6 +109,9 @@ client.on("messageCreate", async (message) => {
     // Check if the message mentions a user or role
     
     if (message.mentions.users.size > 0 || message.mentions.roles.size > 0) {
+        if (message.reference) {
+            return; // Ignore replies
+        }
         try {
             if (JOLIE_MENTION_COUNTER >= 3) {
                 await message.delete();
