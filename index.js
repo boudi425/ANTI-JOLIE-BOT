@@ -20,7 +20,7 @@ const client = new Client({
         GatewayIntentBits.MessageContent
     ]
 });
-const badWords = ["واغوري", "واجوري", "waguri"];
+const badWords = ["واغوري", "واجوري", "waguri", "خرا"];
 const blockedEmojis = ["🤢", "🤮"];
 client.once("ready", () => {
     console.log(`Logged in as ${client.user.tag}`);
@@ -62,26 +62,30 @@ client.on("messageCreate", async (message) => {
             console.error("Failed to delete message or timeout user:", error);
         }
     }
-    if (message.author.id == process.env.TARGET_USER_ID2 || message.author.id == process.env.TARGET_USER_ID) {
+    if (message.author.id == process.env.TARGET_USER_ID2 || message.author.id == process.env.TARGET_USER_ID || message.author.id == process.env.TARGET_USER_ID3) {
         const contact = message.content.toLowerCase().trim();
         if (blockedEmojis.some(emoji => contact.includes(emoji))) {
             if (EMOJI_COUNTER >= 3) {
                 await message.delete();
-                await message.channel.send(
-                    `${message.author}, you are not allowed to use blocked emojis.`
-                );
                 await message.member.timeout(TIMEOUT_DURATION, "Used blocked emojis");
                 EMOJI_COUNTER = 0; // Reset the counter after deleting the message
-                
+                console.log(EMOJI_COUNTER);
+                setTimeout(() => {
+                    message.channel.send(
+                        `${message.author}, you have been timed out for using blocked emojis.`
+                    );
+                }, 2000);
             } else {
                 await message.delete();
+                console.log(EMOJI_COUNTER);
                 EMOJI_COUNTER++;
                 return;
             }
         }
         for (const word of badWords) {
-            if (contact.includes(word)) {
-                const normalizedWord = word.toLowerCase().replace(/[^a-z0-9]/g, "");
+            const normalizedWord = contact.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+            // console.log(normalizedWord);
+            if (badWords.some(badWord => normalizedWord.includes(badWord))) {
                 try {
                     if (WAGURI_MENTION_COUNTER >= 3) {
                         if (message.member) {
@@ -91,7 +95,7 @@ client.on("messageCreate", async (message) => {
                     }
                     await message.delete();
                     const warning = await message.channel.send(
-                        `${message.author}, your message contains Waguri(Too Peak for you to handle) content.`
+                        `${message.author}, your message violates our rules.`
                     );
                     WAGURI_MENTION_COUNTER++;
                     setTimeout(() => {
