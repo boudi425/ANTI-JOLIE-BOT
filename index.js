@@ -108,6 +108,9 @@ client.on("messageCreate", async (message) => {
         break;
     }
     }
+    if (message.author.id === process.env.MALAK) {
+        await message.react("🍅")
+    }
     // Only target the specific person
     if (message.author.id !== process.env.TARGET_USER_ID) return;
     // Check if the message mentions a user or role
